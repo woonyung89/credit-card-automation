@@ -1,0 +1,25 @@
+services:
+  n8n:
+    build: . # <-- add this
+    # image: n8nio/n8n  <-- comment this out
+    restart: always
+    ports:
+      - "5678:5678"
+    environment:
+      - N8N_SECURE_COOKIE=false
+      - N8N_BASIC_AUTH_ACTIVE=true
+      - N8N_HOST=localhost
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - NODE_ENV=production
+      - WEBHOOK_URL=http://localhost:5678/
+      - GENERIC_TIMEZONE=UTC
+      # This allows you to use execSync in Code nodes
+      - NODE_FUNCTION_ALLOW_BUILTIN=*
+      - NODE_FUNCTION_ALLOW_EXTERNAL=*
+    volumes:
+      - n8n_data:/home/node/.n8n
+      # Optional: mount a local temp folder for PDF processing
+      - /tmp:/tmp
+volumes:
+  n8n_data:
