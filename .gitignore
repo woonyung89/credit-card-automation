@@ -1,0 +1,17 @@
+# ⚠️ NEVER commit secrets or credentials
+secrets/
+.env
+*.env
+passwords.txt
+my_info*
+*nric*
+*credentials*
+
+# n8n exports with embedded API keys (use sanitized versions instead)
+workflows/*_raw.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+*.swp
