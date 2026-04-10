@@ -1,0 +1,97 @@
+# 💳 Credit Card Statement Automation
+
+Automated pipeline that processes Malaysian bank credit card statements delivered via Gmail, decrypts password-protected PDFs, extracts data using Gemini AI, stores it in Google Sheets, and sends a Telegram notification with the PDF + summary.
+
+## Architecture
+
+```
+Gmail (hourly poll)
+  └─► Filter PDF attachments
+        └─► Decrypt PDF (qpdf)
+              ├─ with password  → bank-specific password map
+              └─ without password → self-sent emails (woonyung@gmail.com)
+                    └─► Gemini 2.5 Flash (AI parser)
+                          └─► Google Sheets (latest + history)
+                                └─► Telegram (PDF + caption)
+
+Schedule Trigger (daily 10am)
+  └─► Read "latest" sheet
+        └─► Alert via Telegram if statement_date > 1 month + 5 days old
+```
+
+## Supported Banks
+
+| Bank | Sender Email | Password Format |
+|------|-------------|-----------------|
+| Maybank | m2u@bills.maybank2u.com.my | DOB: `DDMmmYYYY` |
+| Affin | affinstmt@affingroup.com | DOB: `DDMmmYYYY` |
+| Public Bank | cardstmt@publicbank.com.my, ebkg@publicbank.com.my | DOB: `DDMMMYYYY` (uppercase) |
+| OCBC | estatement@ocbc.com | NRIC last4 + DOB |
+| RHB | rhb@stmts.rhbgroup.com | NRIC last4 + DDMMYYYY |
+| AEON | estatement@aeonrewards.com.my | NRIC last 6 digits |
+
+## Google Sheets Structure
+
+**Sheet: `latest`** — one row per card (appendOrUpdate by `card_last4`)  
+**Sheet: `history`** — append-only log of all statements
+
+Columns: `statement_date`, `payment_due_date`, `bank`, `card_last4`, `network`, `amount_due_myr`, `satement_amount_balance`, `cashback_amount`
+
+## Setup
+
+### Prerequisites
+- n8n self-hosted (with `qpdf` installed on the host)
+- Google Sheets OAuth2 credential configured in n8n
+- Gmail OAuth2 credential configured in n8n
+- Telegram Bot token configured in n8n
+- Gemini API key
+
+### 1. Clone the repo
+```bash
+git clone <your-repo-url>
+cd credit-card-automation
+```
+
+### 2. Configure secrets
+```bash
+cp secrets.env.example secrets.env
+# Edit secrets.env with your actual values
+```
+
+### 3. Set environment variables in n8n
+Go to **n8n > Settings > Environment Variables** and add:
+- `GEMINI_API_KEY` — your Google AI Studio API key
+
+### 4. Update the password map in the workflow
+In the `with password` node, replace the `<PLACEHOLDER>` values with your actual passwords based on your personal identifiers. See `secrets.env.example` for the format each bank uses.
+
+### 5. Import the workflow
+In n8n: **Workflows > Import from file** → select `workflows/credit_card_statement_parser.json`
+
+### 6. Update credentials & IDs
+After import, re-link:
+- Gmail OAuth2 credential
+- Google Sheets OAuth2 credential  
+- Telegram API credential
+- Google Sheets document ID (your spreadsheet)
+- Telegram chat ID
+
+## Files
+
+```
+├── workflows/
+│   └── credit_card_statement_parser.json   # n8n workflow (sanitized)
+├── docs/
+│   └── (future: architecture diagrams, etc.)
+├── scripts/
+│   └── (future: local test scripts)
+├── secrets.env.example                      # Template — copy to secrets.env
+├── .gitignore
+└── README.md
+```
+
+## Security Notes
+
+- `secrets.env` is gitignored — never commit it
+- The workflow JSON in this repo has all passwords and API keys replaced with placeholders
+- Passwords are derived from personal identifiers (NRIC/DOB) — keep them private
