@@ -1,0 +1,878 @@
+{
+  "name": "Credit Card Statement Parser",
+  "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fc443552-34a7-4cd3-8bb6-99ce715894f2",
+              "name": "=attachments",
+              "value": "={{ $('Code in JavaScript').item.binary.keys() }}",
+              "type": "array"
+            },
+            {
+              "id": "16a7263e-2574-42e6-a3ce-1521e0f08603",
+              "name": "message_id",
+              "value": "={{ $('Gmail Trigger').item.json.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        144,
+        368
+      ],
+      "id": "4d03ac30-b0fa-42b1-a72d-009a84532237",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "attachments",
+        "include": "allOtherFields",
+        "options": {
+          "includeBinary": true
+        }
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        368,
+        368
+      ],
+      "id": "e083740d-1fb3-4c28-9278-4af47954049c",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "advanced": true,
+        "mergeByFields": {
+          "values": [
+            {
+              "field1": "message_id",
+              "field2": "id"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        592,
+        448
+      ],
+      "id": "f287e54e-1728-4eff-8288-3962fcf4db13",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "jsCode": "let results = [];\n\nfor (const item of $input.all()) {\n  console.log(\"item: \" + item.json.attachments)\n    if (!item.binary) continue;\n\n    for (const key of Object.keys(item.binary)) {\n        const file = item.binary[key];\n\n        if (file.mimeType === 'application/pdf') {\n            results.push({\n                json: {\n                    fileName: file.fileName\n                },\n                binary: {\n                    data: file\n                }\n            });\n            break; // \u2705 stop after first PDF\n        }\n    }\n}\n\nreturn results;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -304,
+        368
+      ],
+      "id": "6d67a97e-5dc1-4987-a328-b93335214efe",
+      "name": "Code in JavaScript",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyHour"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {
+          "q": "has:attachment (from:woonyung@gmail.com OR from:cardstmt@publicbank.com.my OR from:ebkg@publicbank.com.my OR from:estatement@aeonrewards.com.my OR from:estatement@ocbc.com OR from:m2u@bills.maybank2u.com.my OR from:Affinstmt@affingroup.com OR from:rhb@stmts.rhbgroup.com) newer_than:5d -subject:\"Member Plus Card\""
+        },
+        "options": {
+          "dataPropertyAttachmentsPrefixName": "attachment_",
+          "downloadAttachments": true
+        }
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -528,
+        448
+      ],
+      "id": "f547f7e6-db16-45b2-a721-2510231b7fd7",
+      "name": "Gmail Trigger",
+      "alwaysOutputData": true,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "y5mRpyz5AhotTQGq",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "c91b8b34-442e-423a-b5f0-27a617da970b",
+              "leftValue": "={{ $json.from.value[0].address }}",
+              "rightValue": "woonyung@gmail.com",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        816,
+        448
+      ],
+      "id": "ccad6b4a-b9f6-4512-86fc-bd4114ecc22a",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1FPmQdcWpElmRjI8hSH2YunKCS3KH2cH8xactHJ1okfo",
+          "mode": "list",
+          "cachedResultName": "credit card tracker",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FPmQdcWpElmRjI8hSH2YunKCS3KH2cH8xactHJ1okfo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 337930629,
+          "mode": "list",
+          "cachedResultName": "history",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FPmQdcWpElmRjI8hSH2YunKCS3KH2cH8xactHJ1okfo/edit#gid=337930629"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "statement_date": "={{ $json.statement_date }}",
+            "bank": "={{ $json.bank }}",
+            "payment_due_date": "={{ $json.due_date }}",
+            "card_last4": "=xx{{ $json.card_last4 }}",
+            "network": "={{ $json.network }}",
+            "amount_due_myr": "={{ $json.amount_due }}",
+            "satement_amount_balance": "={{ $json.statement_balance_amount }}",
+            "cashback_amount": "={{ $json.cashback_amount }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "statement_date",
+              "displayName": "statement_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "payment_due_date",
+              "displayName": "payment_due_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "bank",
+              "displayName": "bank",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "card_last4",
+              "displayName": "card_last4",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "network",
+              "displayName": "network",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "amount_due_myr",
+              "displayName": "amount_due_myr",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "satement_amount_balance",
+              "displayName": "satement_amount_balance",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "cashback_amount",
+              "displayName": "cashback_amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1712,
+        640
+      ],
+      "id": "19d61aae-7acf-4efe-b2ae-fee7e1efd167",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "8W3uXweP8stt2GpD",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1FPmQdcWpElmRjI8hSH2YunKCS3KH2cH8xactHJ1okfo",
+          "mode": "list",
+          "cachedResultName": "credit card tracker",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FPmQdcWpElmRjI8hSH2YunKCS3KH2cH8xactHJ1okfo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "latest",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FPmQdcWpElmRjI8hSH2YunKCS3KH2cH8xactHJ1okfo/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "statement_date": "={{ $json.statement_date }}",
+            "payment_due_date": "={{ $json.due_date }}",
+            "bank": "={{ $json.bank }}",
+            "card_last4": "=xx{{ $json.card_last4 }}",
+            "network": "={{ $json.network }}",
+            "amount_due_myr": "={{ $json.amount_due ?? 0}}",
+            "satement_amount_balance": "={{ $json.statement_balance_amount ?? 0 }}",
+            "cashback_amount": "={{ $json.cashback_amount }}"
+          },
+          "matchingColumns": [
+            "card_last4"
+          ],
+          "schema": [
+            {
+              "id": "statement_date",
+              "displayName": "statement_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "payment_due_date",
+              "displayName": "payment_due_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "bank",
+              "displayName": "bank",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "card_last4",
+              "displayName": "card_last4",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "network",
+              "displayName": "network",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "amount_due_myr",
+              "displayName": "amount_due_myr",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "satement_amount_balance",
+              "displayName": "satement_amount_balance",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "cashback_amount",
+              "displayName": "cashback_amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1712,
+        448
+      ],
+      "id": "38bb7aae-759f-4ad1-8f76-c3a4bfe61b0d",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "8W3uXweP8stt2GpD",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const { execSync } = require('child_process');\nconst fs = require('fs');\n\nconst item = $input.item;\nconst fromEmail = item.json.from?.value?.[0]?.address?.toLowerCase() || '';\n\n// Find the first PDF binary key dynamically\nconst binaryKey = Object.keys(item.binary || {}).find(key => {\n  return item.binary[key].mimeType === 'application/pdf';\n});\n\nif (!binaryKey) {\n  throw new Error(`No PDF binary found for email from: ${fromEmail}`);\n}\n\nconst binaryProperty = item.binary[binaryKey];\n\nconst tmpInput = '/tmp/input_encrypted.pdf';\nconst tmpOutput = '/tmp/output_decrypted.pdf';\n\nconst binaryFilePath = `/home/node/.n8n/binaryData/${binaryProperty.id.replace('filesystem-v2:', '')}`;\nconst pdfBuffer = fs.readFileSync(binaryFilePath);\nfs.writeFileSync(tmpInput, pdfBuffer);\n\nexecSync(`qpdf --decrypt ${tmpInput} ${tmpOutput}`);\n\nconst decryptedBuffer = fs.readFileSync(tmpOutput);\n\nreturn {\n  json: {\n    success: true,\n    sender: fromEmail,\n    originalBinaryKey: binaryKey\n  },\n  binary: {\n    decrypted_pdf: {\n      data: decryptedBuffer.toString('base64'),\n      mimeType: 'application/pdf',\n      fileName: 'decrypted.pdf',\n      fileExtension: 'pdf'\n    }\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        560
+      ],
+      "id": "d0f4ebb9-8225-4755-8458-669f4153881a",
+      "name": "without password"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const { execSync } = require('child_process');\nconst fs = require('fs');\n\nconst item = $input.item;\nconst fromEmail = item.json.from?.value?.[0]?.address?.toLowerCase() || '';\n\n// Find the first PDF binary key dynamically\nconst binaryKey = Object.keys(item.binary || {}).find(key => {\n  return item.binary[key].mimeType === 'application/pdf';\n});\n\nif (!binaryKey) {\n  throw new Error(`No PDF binary found for email from: ${fromEmail}`);\n}\n\nconst binaryProperty = item.binary[binaryKey];\n\nconst passwordMap = {\n  'm2u@bills.maybank2u.com.my':   '<DOB_DDMMMYYYY>',\n  'affinstmt@affingroup.com':      '<DOB_DDMMMYYYY>',\n  'cardstmt@publicbank.com.my':    '<DOB_DDMMMYYYY_UPPER>',\n  'ebkg@publicbank.com.my':        '<DOB_DDMMMYYYY_UPPER>',\n  'estatement@ocbc.com':           '<NRIC_LAST4_DOB>',\n  'rhb@stmts.rhbgroup.com':        '<NRIC_LAST4_DDMMYYYY>',\n  'estatement@aeonrewards.com.my': '<NRIC_LAST6>',\n};\n\nconst password = passwordMap[fromEmail];\n\nif (!password) {\n  throw new Error(`No password mapping for sender: ${fromEmail}`);\n}\n\nconst tmpInput = '/tmp/input_encrypted.pdf';\nconst tmpOutput = '/tmp/output_decrypted.pdf';\n\nconst binaryFilePath = `/home/node/.n8n/binaryData/${binaryProperty.id.replace('filesystem-v2:', '')}`;\nconst pdfBuffer = fs.readFileSync(binaryFilePath);\nfs.writeFileSync(tmpInput, pdfBuffer);\n\nexecSync(`qpdf --password=${password} --decrypt ${tmpInput} ${tmpOutput}`);\n\nconst decryptedBuffer = fs.readFileSync(tmpOutput);\n\nreturn {\n  json: {\n    success: true,\n    sender: fromEmail,\n    passwordUsed: password,\n    originalBinaryKey: binaryKey\n  },\n  binary: {\n    decrypted_pdf: {\n      data: decryptedBuffer.toString('base64'),\n      mimeType: 'application/pdf',\n      fileName: 'decrypted.pdf',\n      fileExtension: 'pdf'\n    }\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        368
+      ],
+      "id": "fea18503-883b-4b5c-adbf-7d0292f5ccf4",
+      "name": "with password"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const https = require('https');\n\nconst item = $input.item;\n\n// Find the PDF binary key dynamically\nconst binaryKey = Object.keys(item.binary || {}).find(key => {\n  return item.binary[key].mimeType === 'application/pdf';\n});\n\nif (!binaryKey) {\n  throw new Error('No PDF binary found in input');\n}\n\nconst pdfBinary = item.binary[binaryKey];\n\n// Get base64 data from the binary\nconst fs = require('fs');\nlet base64Data;\n\nif (pdfBinary.id && pdfBinary.id.startsWith('filesystem-v2:')) {\n  // Binary is stored on filesystem, read it directly\n  const filePath = `/home/node/.n8n/binaryData/${pdfBinary.id.replace('filesystem-v2:', '')}`;\n  base64Data = fs.readFileSync(filePath).toString('base64');\n} else if (pdfBinary.data && !pdfBinary.data.startsWith('filesystem-v2')) {\n  // Binary data is actual base64\n  base64Data = pdfBinary.data;\n} else {\n  throw new Error(`Cannot read binary data. Keys: ${JSON.stringify(Object.keys(pdfBinary))}, id: ${pdfBinary.id}, data preview: ${String(pdfBinary.data).substring(0, 50)}`);\n}\n\nconst API_KEY = process.env.GEMINI_API_KEY; // set in n8n Settings > Environment Variables; // or use $credentials if available\n\nconst requestBody = JSON.stringify({\n  contents: [\n    {\n      parts: [\n        {\n          inlineData: {\n            mimeType: \"application/pdf\",\n            data: base64Data\n          }\n        },\n        {\n          text: `Extract credit card statement details from this PDF.\n\nImportant:\n- amount_due is the MINIMUM PAYMENT or TOTAL AMOUNT DUE, NOT 0\n- statement_date is the statement date\n- due_date is the payment due date\n- card_last4 is the last 4 digits of the card number\n- network is Visa, Mastercard, etc.\n\nReturn ONLY valid JSON, no markdown, no explanation:\n{\n  \"credit_cards\": [\n    {\n      \"bank\": \"string\",\n      \"card_last4\": \"string\",\n      \"statement_date\": \"YYYY-MM-DD\",\n      \"due_date\": \"YYYY-MM-DD\",\n      \"network\": \"string\",\n      \"statement_balance_amount\": 0.00,\n      \"amount_due\": 0.00,\n      \"cashback_amount\": 0.00\n    }\n  ]\n}`\n        }\n      ]\n    }\n  ],\n  generationConfig: {\n    temperature: 0.1\n  }\n});\n\n// Make the API call\nconst response = await new Promise((resolve, reject) => {\n  const req = https.request({\n    hostname: 'generativelanguage.googleapis.com',\n    path: `/v1beta/models/gemini-2.5-flash:generateContent?key=${API_KEY}`,\n    method: 'POST',\n    headers: {\n      'Content-Type': 'application/json',\n    }\n  }, (res) => {\n    let data = '';\n    res.on('data', chunk => data += chunk);\n    res.on('end', () => resolve(JSON.parse(data)));\n  });\n  req.on('error', reject);\n  req.write(requestBody);\n  req.end();\n});\n\n// Debug: log the full response\nconsole.log('Gemini response:', JSON.stringify(response, null, 2));\n\n// Check for errors\nif (response.error) {\n  throw new Error(`Gemini API error: ${response.error.message}`);\n}\n\n// Check for blocked content\nif (response.candidates?.[0]?.finishReason === 'SAFETY') {\n  throw new Error('Gemini blocked the response due to safety filters');\n}\n\nif (!response.candidates || response.candidates.length === 0) {\n  throw new Error(`No candidates returned. Full response: ${JSON.stringify(response)}`);\n}\n\nconst outputText = response.candidates?.[0]?.content?.parts?.[0]?.text || '';\nconst cleaned = outputText.replace(/```json|```/g, '').trim();\n\nif (!cleaned) {\n  throw new Error(`Empty output. Candidate: ${JSON.stringify(response.candidates[0])}`);\n}\n\nreturn {\n  json: {\n    text: cleaned,\n    output: cleaned\n  },\n  binary: item.binary\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1264,
+        448
+      ],
+      "id": "09f63bf0-864f-4721-b78d-1ba0bcc164a7",
+      "name": "AI parser"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "c91b8b34-442e-423a-b5f0-27a617da970b",
+              "leftValue": "={{ Object.keys($json).length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -80,
+        368
+      ],
+      "id": "6644ab17-769e-480a-9e61-ef5347dde16b",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const allCards = [];\n\nfor (const item of $input.all()) {\n  const raw = item.json.output || item.json.text;\n  if (!raw) continue;\n  \n  const cleaned = raw.replace(/```json|```/g, '').trim();\n  \n  try {\n    const parsed = JSON.parse(cleaned);\n    if (parsed.credit_cards && Array.isArray(parsed.credit_cards)) {\n      for (const card of parsed.credit_cards) {\n        allCards.push({ json: card, binary: item.binary });\n      }\n    }\n  } catch (e) {\n    console.log('Failed to parse item:', e.message);\n  }\n}\n\nreturn allCards;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1488,
+        448
+      ],
+      "id": "3537c949-baa6-4942-8ef3-af223531963e",
+      "name": "structure AI json"
+    },
+    {
+      "parameters": {
+        "operation": "sendDocument",
+        "chatId": "1251545415",
+        "binaryData": true,
+        "binaryPropertyName": "=decrypted_pdf",
+        "additionalFields": {
+          "caption": "=\ud83d\udcb3 *{{ $json.bank }}* - {{ $json.network }} \nCard: {{ $json.card_last4 }}\nStatement date: {{ $json.statement_date }} \nMin amount Due: RM {{ $json.amount_due_myr }}\nCashback: RM {{ $json.cashback_amount }}\n\ud83d\udc47\n*Due date: {{ $json.payment_due_date }}*\n*Statement amount: RM {{ $json.satement_amount_balance }}*"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2160,
+        368
+      ],
+      "id": "0c41cd94-94dd-428e-ae1c-732ee0b09cae",
+      "name": "Send a document",
+      "webhookId": "a1cac166-145f-4a9f-9257-9d3f07cacebb",
+      "credentials": {
+        "telegramApi": {
+          "id": "YvTOgeOjMyMkN6rl",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineAll",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1936,
+        368
+      ],
+      "id": "883b6841-39e6-455d-b570-437c4bf02587",
+      "name": "Merge1"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 10
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -528,
+        864
+      ],
+      "id": "6889a874-2213-4fc6-95e8-2485b2c5c4fe",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1FPmQdcWpElmRjI8hSH2YunKCS3KH2cH8xactHJ1okfo",
+          "mode": "list",
+          "cachedResultName": "credit card tracker",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FPmQdcWpElmRjI8hSH2YunKCS3KH2cH8xactHJ1okfo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "latest",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FPmQdcWpElmRjI8hSH2YunKCS3KH2cH8xactHJ1okfo/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -304,
+        864
+      ],
+      "id": "cd74d063-0466-44da-8959-55a856afa829",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "8W3uXweP8stt2GpD",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "d6eb2185-e812-4b4e-b157-b302c361b7f6",
+              "leftValue": "={{ DateTime.now() >= DateTime.fromISO($json.statement_date).plus({ months: 1, days: 5 }) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -80,
+        864
+      ],
+      "id": "c6a5d5f2-a42d-466f-904e-b616a7e34f3a",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "chatId": "1251545415",
+        "text": "=\ud83d\udd34Missing Statement\ud83d\udd34\n\ud83d\udcb3 *{{ $json.bank }}*\nLast Statement Date: {{ $json.statement_date }} ",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        144,
+        864
+      ],
+      "id": "282cc86a-b6b3-4c20-80f9-145ed2fe57fb",
+      "name": "Send a text message1",
+      "webhookId": "b51c5402-1aac-4438-8a7b-b9fee70851af",
+      "credentials": {
+        "telegramApi": {
+          "id": "YvTOgeOjMyMkN6rl",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "with password",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "without password",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "without password": {
+      "main": [
+        [
+          {
+            "node": "AI parser",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "with password": {
+      "main": [
+        [
+          {
+            "node": "AI parser",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI parser": {
+      "main": [
+        [
+          {
+            "node": "structure AI json",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "structure AI json": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a document": {
+      "main": [
+        []
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "Send a document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "Send a text message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "a201457b-a16c-4ae7-8456-1cff3b6323b9",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2afa95bbde39a6bd30255747bde2ea6871a1dfe2dd77319918a0c0d3814ede94"
+  },
+  "id": "ZjSN4ATw1Q8-d8YPqpA_n",
+  "tags": [
+    {
+      "updatedAt": "2026-04-04T09:31:54.098Z",
+      "createdAt": "2026-04-04T09:31:54.098Z",
+      "id": "JJ0spzfoXRmYve8Z",
+      "name": "automation"
+    },
+    {
+      "updatedAt": "2026-04-04T09:31:54.056Z",
+      "createdAt": "2026-04-04T09:31:54.056Z",
+      "id": "fB4KcPx4OGdpbPFy",
+      "name": "finance"
+    }
+  ]
+}
