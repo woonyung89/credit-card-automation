@@ -3,7 +3,32 @@
     "allow": [
       "Bash(gh auth:*)",
       "Bash(gh repo:*)",
-      "Read(//d/Docker/n8n/**)"
+      "Read(//d/Docker/n8n/**)",
+      "Bash(curl -s -c /tmp/n8n_cookies3.txt -b /tmp/n8n_cookies3.txt http://localhost:5678/rest/workflows/ZjSN4ATw1Q8-d8YPqpA_n -H 'browser-id: fcdc67bd-5998-4a1b-a93d-16427e791367' -w '\\\\nHTTP: %{http_code}')",
+      "Bash(powershell -Command ':*)",
+      "Bash(git checkout:*)",
+      "Bash(git merge:*)",
+      "Bash(git push:*)",
+      "Bash(git pull:*)",
+      "Bash(git commit:*)",
+      "Bash(git add:*)",
+      "Bash(grep:*)",
+      "Bash(cat:*)",
+      "Bash(ls:*)",
+      "Bash(find:*)",
+      "Bash(echo:*)",
+      "Bash(git * && cd * && git add * && git commit * && git push*)",
+      "Bash(node -e ':*)",
+      "Bash(node add_nodes.js)",
+      "Bash(which *)",
+      "Bash(where *)",
+      "Bash(powershell -Command \"Get-Command*\")",
+      "Bash(where node:*)",
+      "Bash(powershell *)",
+      "Bash(powershell -Command \"Get-Command node | Select-Object -ExpandProperty Source\")",
+      "Bash(powershell -Command \"node --version\")",
+      "Bash(node '/tmp/run.js:*)",
+      "Bash(*)"
     ]
   }
 }
