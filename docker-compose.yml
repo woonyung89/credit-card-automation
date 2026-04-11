@@ -20,6 +20,7 @@ services:
       - NODE_FUNCTION_ALLOW_EXTERNAL=*
       - N8N_USER_FOLDER=/home/node
       - N8N_RUNNERS_ENABLED=false
+      - N8N_BLOCK_ENV_ACCESS_IN_NODE=false
     volumes:
       - n8n_data:/home/node/.n8n
       # Optional: mount a local temp folder for PDF processing
