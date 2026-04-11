@@ -1,4 +1,4 @@
-# 💳 Credit Card Statement Automation
+# Credit Card Statement Automation
 
 Automated pipeline that processes Malaysian bank credit card statements delivered via Gmail, decrypts password-protected PDFs, extracts data using Gemini AI, stores it in Google Sheets, and sends a Telegram notification with the PDF + summary.
 
@@ -8,8 +8,8 @@ Automated pipeline that processes Malaysian bank credit card statements delivere
 Gmail (hourly poll)
   └─► Filter PDF attachments
         └─► Decrypt PDF (qpdf)
-              ├─ with password  → bank-specific password map
-              └─ without password → self-sent emails (woonyung@gmail.com)
+              ├─ with password    → bank-specific password map
+              └─ without password → self-sent emails (no decryption)
                     └─► Gemini 2.5 Flash (AI parser)
                           └─► Google Sheets (latest + history)
                                 └─► Telegram (PDF + caption)
@@ -35,12 +35,12 @@ Schedule Trigger (daily 10am)
 **Sheet: `latest`** — one row per card (appendOrUpdate by `card_last4`)  
 **Sheet: `history`** — append-only log of all statements
 
-Columns: `statement_date`, `payment_due_date`, `bank`, `card_last4`, `network`, `amount_due_myr`, `satement_amount_balance`, `cashback_amount`
+Columns: `statement_date`, `payment_due_date`, `bank`, `card_last4`, `network`, `amount_due_myr`, `statement_amount_balance`, `cashback_amount`
 
 ## Setup
 
 ### Prerequisites
-- n8n self-hosted (with `qpdf` installed on the host)
+- Docker & Docker Compose
 - Google Sheets OAuth2 credential configured in n8n
 - Gmail OAuth2 credential configured in n8n
 - Telegram Bot token configured in n8n
@@ -58,17 +58,23 @@ cp secrets.env.example secrets.env
 # Edit secrets.env with your actual values
 ```
 
-### 3. Set environment variables in n8n
+### 3. Start n8n
+```bash
+docker-compose up -d
+```
+The n8n UI will be available at `http://localhost:5678`
+
+### 4. Set environment variables in n8n
 Go to **n8n > Settings > Environment Variables** and add:
 - `GEMINI_API_KEY` — your Google AI Studio API key
 
-### 4. Update the password map in the workflow
+### 5. Update the password map in the workflow
 In the `with password` node, replace the `<PLACEHOLDER>` values with your actual passwords based on your personal identifiers. See `secrets.env.example` for the format each bank uses.
 
-### 5. Import the workflow
+### 6. Import the workflow
 In n8n: **Workflows > Import from file** → select `workflows/credit_card_statement_parser.json`
 
-### 6. Update credentials & IDs
+### 7. Update credentials & IDs
 After import, re-link:
 - Gmail OAuth2 credential
 - Google Sheets OAuth2 credential  
@@ -81,10 +87,8 @@ After import, re-link:
 ```
 ├── workflows/
 │   └── credit_card_statement_parser.json   # n8n workflow (sanitized)
-├── docs/
-│   └── (future: architecture diagrams, etc.)
-├── scripts/
-│   └── (future: local test scripts)
+├── Dockerfile                               # n8n image with qpdf
+├── docker-compose.yml                       # Docker service configuration
 ├── secrets.env.example                      # Template — copy to secrets.env
 ├── .gitignore
 └── README.md
