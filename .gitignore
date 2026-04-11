@@ -15,3 +15,6 @@ workflows/*_raw.json
 Thumbs.db
 .vscode/
 *.swp
+
+# Claude Code settings (may contain local paths)
+.claude/
