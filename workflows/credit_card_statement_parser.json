@@ -437,7 +437,7 @@
     {
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "const https = require('https');\n\nconst item = $input.item;\n\n// Find the PDF binary key dynamically\nconst binaryKey = Object.keys(item.binary || {}).find(key => {\n  return item.binary[key].mimeType === 'application/pdf';\n});\n\nif (!binaryKey) {\n  throw new Error('No PDF binary found in input');\n}\n\nconst pdfBinary = item.binary[binaryKey];\n\n// Get base64 data from the binary\nconst fs = require('fs');\nlet base64Data;\n\nif (pdfBinary.id && pdfBinary.id.startsWith('filesystem-v2:')) {\n  // Binary is stored on filesystem, read it directly\n  const n8nFolder = `${process.env.N8N_USER_FOLDER || '/home/node'}/.n8n`;\n  const filePath = `${n8nFolder}/storage/${pdfBinary.id.replace('filesystem-v2:', '')}`;\n  base64Data = fs.readFileSync(filePath).toString('base64');\n} else if (pdfBinary.data && !pdfBinary.data.startsWith('filesystem-v2')) {\n  // Binary data is actual base64\n  base64Data = pdfBinary.data;\n} else {\n  throw new Error(`Cannot read binary data. Keys: ${JSON.stringify(Object.keys(pdfBinary))}, id: ${pdfBinary.id}, data preview: ${String(pdfBinary.data).substring(0, 50)}`);\n}\n\nconst API_KEY = process.env.GEMINI_API_KEY; // set in n8n Settings > Environment Variables; // or use $credentials if available\n\nconst requestBody = JSON.stringify({\n  contents: [\n    {\n      parts: [\n        {\n          inlineData: {\n            mimeType: \"application/pdf\",\n            data: base64Data\n          }\n        },\n        {\n          text: `Extract credit card statement details from this PDF.\n\nImportant:\n- amount_due is the MINIMUM PAYMENT or TOTAL AMOUNT DUE, NOT 0\n- statement_date is the statement date\n- due_date is the payment due date\n- card_last4 is the last 4 digits of the card number\n- network is Visa, Mastercard, etc.\n\nReturn ONLY valid JSON, no markdown, no explanation:\n{\n  \"credit_cards\": [\n    {\n      \"bank\": \"string\",\n      \"card_last4\": \"string\",\n      \"statement_date\": \"YYYY-MM-DD\",\n      \"due_date\": \"YYYY-MM-DD\",\n      \"network\": \"string\",\n      \"statement_balance_amount\": 0.00,\n      \"amount_due\": 0.00,\n      \"cashback_amount\": 0.00\n    }\n  ]\n}`\n        }\n      ]\n    }\n  ],\n  generationConfig: {\n    temperature: 0.1\n  }\n});\n\n// Make the API call\nconst response = await new Promise((resolve, reject) => {\n  const req = https.request({\n    hostname: 'generativelanguage.googleapis.com',\n    path: `/v1beta/models/gemini-2.5-flash:generateContent?key=${API_KEY}`,\n    method: 'POST',\n    headers: {\n      'Content-Type': 'application/json',\n    }\n  }, (res) => {\n    let data = '';\n    res.on('data', chunk => data += chunk);\n    res.on('end', () => resolve(JSON.parse(data)));\n  });\n  req.on('error', reject);\n  req.write(requestBody);\n  req.end();\n});\n\n// Debug: log the full response\nconsole.log('Gemini response:', JSON.stringify(response, null, 2));\n\n// Check for errors\nif (response.error) {\n  throw new Error(`Gemini API error: ${response.error.message}`);\n}\n\n// Check for blocked content\nif (response.candidates?.[0]?.finishReason === 'SAFETY') {\n  throw new Error('Gemini blocked the response due to safety filters');\n}\n\nif (!response.candidates || response.candidates.length === 0) {\n  throw new Error(`No candidates returned. Full response: ${JSON.stringify(response)}`);\n}\n\nconst outputText = response.candidates?.[0]?.content?.parts?.[0]?.text || '';\nconst cleaned = outputText.replace(/```json|```/g, '').trim();\n\nif (!cleaned) {\n  throw new Error(`Empty output. Candidate: ${JSON.stringify(response.candidates[0])}`);\n}\n\nreturn {\n  json: {\n    text: cleaned,\n    output: cleaned\n  },\n  binary: item.binary\n};"
+        "jsCode": "const https = require('https');\n\nconst item = $input.item;\n\n// Find the PDF binary key dynamically\nconst binaryKey = Object.keys(item.binary || {}).find(key => {\n  return item.binary[key].mimeType === 'application/pdf';\n});\n\nif (!binaryKey) {\n  throw new Error('No PDF binary found in input');\n}\n\nconst pdfBinary = item.binary[binaryKey];\n\n// Get base64 data from the binary\nconst fs = require('fs');\nlet base64Data;\n\nif (pdfBinary.id && pdfBinary.id.startsWith('filesystem-v2:')) {\n  // Binary is stored on filesystem, read it directly\n  const n8nFolder = `${process.env.N8N_USER_FOLDER || '/home/node'}/.n8n`;\n  const filePath = `${n8nFolder}/storage/${pdfBinary.id.replace('filesystem-v2:', '')}`;\n  base64Data = fs.readFileSync(filePath).toString('base64');\n} else if (pdfBinary.data && !pdfBinary.data.startsWith('filesystem-v2')) {\n  // Binary data is actual base64\n  base64Data = pdfBinary.data;\n} else {\n  throw new Error(`Cannot read binary data. Keys: ${JSON.stringify(Object.keys(pdfBinary))}, id: ${pdfBinary.id}, data preview: ${String(pdfBinary.data).substring(0, 50)}`);\n}\n\nconst API_KEY = process.env.GEMINI_API_KEY; // set in n8n Settings > Environment Variables; // or use $credentials if available\n\nconst requestBody = JSON.stringify({\n  contents: [\n    {\n      parts: [\n        {\n          inlineData: {\n            mimeType: \"application/pdf\",\n            data: base64Data\n          }\n        },\n        {\n          text: `Extract credit card statement details from this PDF.\n\nImportant:\n- amount_due is the MINIMUM PAYMENT or TOTAL AMOUNT DUE, NOT 0\n- statement_date is the statement date\n- due_date is the payment due date\n- card_last4 is the last 4 digits of the card number\n- network is Visa, Mastercard, etc.\n\nReturn ONLY valid JSON, no markdown, no explanation:\n{\n  \"credit_cards\": [\n    {\n      \"bank\": \"string\",\n      \"card_last4\": \"string\",\n      \"statement_date\": \"YYYY-MM-DD\",\n      \"due_date\": \"YYYY-MM-DD\",\n      \"network\": \"string\",\n      \"statement_balance_amount\": 0.00,\n      \"amount_due\": 0.00,\n      \"cashback_amount\": 0.00\n    }\n  ],\n  \"transactions\": [\n    {\n      \"transaction_date\": \"YYYY-MM-DD\",\n      \"post_date\": \"YYYY-MM-DD\",\n      \"merchant\": \"string\",\n      \"category\": \"string\",\n      \"amount\": 0.00,\n      \"type\": \"debit | credit\"\n    }\n  ]\n}`\n        }\n      ]\n    }\n  ],\n  generationConfig: {\n    temperature: 0.1\n  }\n});\n\n// Make the API call\nconst response = await new Promise((resolve, reject) => {\n  const req = https.request({\n    hostname: 'generativelanguage.googleapis.com',\n    path: `/v1beta/models/gemini-2.5-flash:generateContent?key=${API_KEY}`,\n    method: 'POST',\n    headers: {\n      'Content-Type': 'application/json',\n    }\n  }, (res) => {\n    let data = '';\n    res.on('data', chunk => data += chunk);\n    res.on('end', () => resolve(JSON.parse(data)));\n  });\n  req.on('error', reject);\n  req.write(requestBody);\n  req.end();\n});\n\n// Debug: log the full response\nconsole.log('Gemini response:', JSON.stringify(response, null, 2));\n\n// Check for errors\nif (response.error) {\n  throw new Error(`Gemini API error: ${response.error.message}`);\n}\n\n// Check for blocked content\nif (response.candidates?.[0]?.finishReason === 'SAFETY') {\n  throw new Error('Gemini blocked the response due to safety filters');\n}\n\nif (!response.candidates || response.candidates.length === 0) {\n  throw new Error(`No candidates returned. Full response: ${JSON.stringify(response)}`);\n}\n\nconst outputText = response.candidates?.[0]?.content?.parts?.[0]?.text || '';\nconst cleaned = outputText.replace(/```json|```/g, '').trim();\n\nif (!cleaned) {\n  throw new Error(`Empty output. Candidate: ${JSON.stringify(response.candidates[0])}`);\n}\n\nreturn {\n  json: {\n    text: cleaned,\n    output: cleaned\n  },\n  binary: item.binary\n};"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -483,7 +483,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const allCards = [];\n\nfor (const item of $input.all()) {\n  const raw = item.json.output || item.json.text;\n  if (!raw) continue;\n  \n  const cleaned = raw.replace(/```json|```/g, '').trim();\n  \n  try {\n    const parsed = JSON.parse(cleaned);\n    if (parsed.credit_cards && Array.isArray(parsed.credit_cards)) {\n      for (const card of parsed.credit_cards) {\n        allCards.push({ json: card, binary: item.binary });\n      }\n    }\n  } catch (e) {\n    console.log('Failed to parse item:', e.message);\n  }\n}\n\nreturn allCards;"
+        "jsCode": "const allCards = [];\n\nfor (const item of $input.all()) {\n  const raw = item.json.output || item.json.text;\n  if (!raw) continue;\n  \n  const cleaned = raw.replace(/```json|```/g, '').trim();\n  \n  try {\n    const parsed = JSON.parse(cleaned);\n    if (parsed.credit_cards && Array.isArray(parsed.credit_cards)) {\n      for (const card of parsed.credit_cards) {\n        allCards.push({ json: { ...card, transactions: parsed.transactions || [] }, binary: item.binary });\n      }\n    }\n  } catch (e) {\n    console.log('Failed to parse item:', e.message);\n  }\n}\n\nreturn allCards;"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -641,6 +641,79 @@
           "name": "Telegram account"
         }
       }
+    },
+    {
+      "parameters": {
+        "jsCode": "const allTransactions = [];\n\nfor (const item of $input.all()) {\n  const { bank, card_last4, statement_date, transactions } = item.json;\n  if (!transactions || !Array.isArray(transactions)) continue;\n\n  for (const tx of transactions) {\n    allTransactions.push({\n      json: {\n        statement_date,\n        bank,\n        card_last4: `xx${card_last4}`,\n        transaction_date: tx.transaction_date,\n        post_date: tx.post_date,\n        merchant: tx.merchant,\n        category: tx.category,\n        amount: tx.amount,\n        type: tx.type\n      }\n    });\n  }\n}\n\nreturn allTransactions;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1712,
+        832
+      ],
+      "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+      "name": "flatten transactions"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1FPmQdcWpElmRjI8hSH2YunKCS3KH2cH8xactHJ1okfo",
+          "mode": "list",
+          "cachedResultName": "credit card tracker",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1FPmQdcWpElmRjI8hSH2YunKCS3KH2cH8xactHJ1okfo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "transactions",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "statement_date": "={{ $json.statement_date }}",
+            "bank": "={{ $json.bank }}",
+            "card_last4": "={{ $json.card_last4 }}",
+            "transaction_date": "={{ $json.transaction_date }}",
+            "post_date": "={{ $json.post_date }}",
+            "merchant": "={{ $json.merchant }}",
+            "category": "={{ $json.category }}",
+            "amount": "={{ $json.amount }}",
+            "type": "={{ $json.type }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            { "id": "statement_date", "displayName": "statement_date", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "bank", "displayName": "bank", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "card_last4", "displayName": "card_last4", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "transaction_date", "displayName": "transaction_date", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "post_date", "displayName": "post_date", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "merchant", "displayName": "merchant", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "category", "displayName": "category", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "amount", "displayName": "amount", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "type", "displayName": "type", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1936,
+        832
+      ],
+      "id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+      "name": "Append transactions to sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "8W3uXweP8stt2GpD",
+          "name": "Google Sheets account"
+        }
+      }
     }
   ],
   "pinData": {},
@@ -793,6 +866,22 @@
           },
           {
             "node": "Merge1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "flatten transactions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "flatten transactions": {
+      "main": [
+        [
+          {
+            "node": "Append transactions to sheet",
             "type": "main",
             "index": 0
           }
