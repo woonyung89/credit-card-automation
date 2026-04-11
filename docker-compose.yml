@@ -1,10 +1,11 @@
 services:
   n8n:
-    build: . # <-- add this
-    # image: n8nio/n8n  <-- comment this out
+    build: .
     restart: always
     ports:
       - "5678:5678"
+    env_file:
+      - secrets.env
     environment:
       - N8N_SECURE_COOKIE=false
       - N8N_BASIC_AUTH_ACTIVE=true
