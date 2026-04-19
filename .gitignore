@@ -9,6 +9,7 @@ my_info*
 
 # n8n exports with embedded API keys (use sanitized versions instead)
 workflows/*_raw.json
+workflows/raw/
 
 # OS / editor
 .DS_Store
