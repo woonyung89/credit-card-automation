@@ -11,8 +11,12 @@ Gmail (hourly poll)
               ├─ with password    → bank-specific password map
               └─ without password → self-sent emails (no decryption)
                     └─► Gemini 2.5 Flash (AI parser)
-                          └─► Google Sheets (latest + history)
+                          └─► Google Sheets (latest + history + transactions)
                                 └─► Telegram (PDF + caption)
+
+Schedule Trigger (daily 9am)
+  └─► Read "latest" sheet
+        └─► Alert via Telegram if payment due today or in 2 days
 
 Schedule Trigger (daily 10am)
   └─► Read "latest" sheet
@@ -33,9 +37,10 @@ Schedule Trigger (daily 10am)
 ## Google Sheets Structure
 
 **Sheet: `latest`** — one row per card (appendOrUpdate by `card_last4`)  
-**Sheet: `history`** — append-only log of all statements
+**Sheet: `history`** — append-only log of all statements  
+**Sheet: `transactions`** — append-only log of all individual transactions
 
-Columns: `statement_date`, `payment_due_date`, `bank`, `card_last4`, `network`, `amount_due_myr`, `statement_amount_balance`, `cashback_amount`
+Columns for `latest`/`history`: `statement_date`, `payment_due_date`, `bank`, `card_last4`, `network`, `amount_due_myr`, `statement_amount_balance`, `cashback_amount`, `credit_limit`
 
 ## Setup
 
@@ -71,8 +76,15 @@ Go to **n8n > Settings > Environment Variables** and add:
 ### 5. Update the password map in the workflow
 In the `with password` node, replace the `<PLACEHOLDER>` values with your actual passwords based on your personal identifiers. See `secrets.env.example` for the format each bank uses.
 
-### 6. Import the workflow
-In n8n: **Workflows > Import from file** → select `workflows/credit_card_statement_parser.json`
+### 6. Import the workflows
+In n8n: **Workflows > Import from file** → import each file:
+
+| File | Purpose |
+|------|---------|
+| `workflows/credit_card_statement_parser.json` | Main pipeline (Gmail → AI → Sheets → Telegram) |
+| `workflows/credit_card_payment_due_reminder.json` | Daily payment due alerts |
+| `workflows/credit_card_statement_missing_alert.json` | Missing statement alerts |
+| `workflows/credit_card_summary.json` | Telegram command bot (optional, disabled by default) |
 
 ### 7. Update credentials & IDs
 After import, re-link:
@@ -86,16 +98,18 @@ After import, re-link:
 
 ```
 ├── workflows/
-│   └── credit_card_statement_parser.json   # n8n workflow (sanitized)
-├── Dockerfile                               # n8n image with qpdf
-├── docker-compose.yml                       # Docker service configuration
-├── secrets.env.example                      # Template — copy to secrets.env
-├── .gitignore
-└── README.md
+│   ├── credit_card_statement_parser.json        # Main pipeline (sanitized)
+│   ├── credit_card_payment_due_reminder.json    # Payment due reminders
+│   ├── credit_card_statement_missing_alert.json # Missing statement alerts
+│   └── credit_card_summary.json                 # Telegram command bot (disabled)
+├── Dockerfile                                    # n8n image with qpdf
+├── docker-compose.yml                            # Docker service configuration
+├── secrets.env.example                           # Template — copy to secrets.env
+└── .gitignore
 ```
 
 ## Security Notes
 
 - `secrets.env` is gitignored — never commit it
-- The workflow JSON in this repo has all passwords and API keys replaced with placeholders
+- The workflow JSON files in this repo have all passwords and API keys replaced with placeholders
 - Passwords are derived from personal identifiers (NRIC/DOB) — keep them private
