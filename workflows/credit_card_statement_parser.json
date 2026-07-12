@@ -1,8 +1,5 @@
 {
-  "id": "ZjSN4ATw1Q8-d8YPqpA_n",
   "name": "Credit Card Statement Parser",
-  "description": null,
-  "active": true,
   "nodes": [
     {
       "parameters": {
@@ -27,10 +24,10 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        144,
-        368
+        448,
+        0
       ],
-      "id": "4d03ac30-b0fa-42b1-a72d-009a84532237",
+      "id": "809229da-8c0c-4fa5-a36d-52fc6f0840d1",
       "name": "Edit Fields"
     },
     {
@@ -44,10 +41,10 @@
       "type": "n8n-nodes-base.splitOut",
       "typeVersion": 1,
       "position": [
-        368,
-        368
+        672,
+        0
       ],
-      "id": "e083740d-1fb3-4c28-9278-4af47954049c",
+      "id": "eb59cea5-b3df-4a2a-8fb8-4d04b7aa3adc",
       "name": "Split Out"
     },
     {
@@ -67,10 +64,10 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3.2,
       "position": [
-        592,
-        448
+        896,
+        80
       ],
-      "id": "f287e54e-1728-4eff-8288-3962fcf4db13",
+      "id": "e40ad349-d383-40ba-b660-f907e4a10054",
       "name": "Merge"
     },
     {
@@ -80,10 +77,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -304,
-        368
+        0,
+        0
       ],
-      "id": "6d67a97e-5dc1-4987-a328-b93335214efe",
+      "id": "c3b9c983-66df-4470-8d8f-105ee9652481",
       "name": "Code in JavaScript",
       "alwaysOutputData": true
     },
@@ -92,7 +89,9 @@
         "pollTimes": {
           "item": [
             {
-              "mode": "everyMinute"
+              "mode": "everyX",
+              "value": 30,
+              "unit": "minutes"
             }
           ]
         },
@@ -108,18 +107,19 @@
       "type": "n8n-nodes-base.gmailTrigger",
       "typeVersion": 1.3,
       "position": [
-        -528,
-        448
+        -224,
+        80
       ],
-      "id": "f547f7e6-db16-45b2-a721-2510231b7fd7",
+      "id": "46a67c38-935d-4f74-95b9-572378ad05ec",
       "name": "Gmail Trigger",
       "alwaysOutputData": true,
       "credentials": {
         "gmailOAuth2": {
-          "id": "BUB2xhNoe5gYBalu",
-          "name": "Gmail account"
+          "id": "sNY9cIsKvA9qEUub",
+          "name": "WY Gmail"
         }
-      }
+      },
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -148,10 +148,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        816,
-        448
+        1120,
+        80
       ],
-      "id": "ccad6b4a-b9f6-4512-86fc-bd4114ecc22a",
+      "id": "d9a21cac-3c83-4e55-aaf3-f06fb7b28a1f",
       "name": "If"
     },
     {
@@ -278,14 +278,14 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        1712,
-        640
+        2016,
+        272
       ],
-      "id": "19d61aae-7acf-4efe-b2ae-fee7e1efd167",
+      "id": "ce5eb2a4-9ba2-4b99-bf86-7683935f4524",
       "name": "Append row in sheet",
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "ZblPPNpjXjca0sFg",
+          "id": "EsrTfBvwFaAkLykY",
           "name": "Google Sheets account"
         }
       }
@@ -417,14 +417,14 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        1712,
-        448
+        2016,
+        80
       ],
-      "id": "38bb7aae-759f-4ad1-8f76-c3a4bfe61b0d",
+      "id": "b4d1ae07-eaf6-4cdb-b161-be8dc39d20aa",
       "name": "Append or update row in sheet",
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "ZblPPNpjXjca0sFg",
+          "id": "EsrTfBvwFaAkLykY",
           "name": "Google Sheets account"
         }
       }
@@ -437,10 +437,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1040,
-        560
+        1344,
+        192
       ],
-      "id": "d0f4ebb9-8225-4755-8458-669f4153881a",
+      "id": "d7c7770c-bd75-44ae-bf46-947a2f648b91",
       "name": "without password"
     },
     {
@@ -451,24 +451,24 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1040,
-        368
+        1344,
+        0
       ],
-      "id": "fea18503-883b-4b5c-adbf-7d0292f5ccf4",
+      "id": "313a22bf-3e41-48e4-8bef-85b6e263ef02",
       "name": "with password"
     },
     {
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "const https = require('https');\n\nconst item = $input.item;\n\n// Find the PDF binary key dynamically\nconst binaryKey = Object.keys(item.binary || {}).find(key => {\n  return item.binary[key].mimeType === 'application/pdf';\n});\n\nif (!binaryKey) {\n  throw new Error('No PDF binary found in input');\n}\n\nconst pdfBinary = item.binary[binaryKey];\n\n// Get base64 data from the binary\nconst fs = require('fs');\nlet base64Data;\n\nif (pdfBinary.id && pdfBinary.id.startsWith('filesystem-v2:')) {\n  // Binary is stored on filesystem, read it directly\n  const filePath = `/home/node/.n8n/storage/${pdfBinary.id.replace('filesystem-v2:', '')}`;\n  base64Data = fs.readFileSync(filePath).toString('base64');\n} else if (pdfBinary.data && !pdfBinary.data.startsWith('filesystem-v2')) {\n  // Binary data is actual base64\n  base64Data = pdfBinary.data;\n} else {\n  throw new Error(`Cannot read binary data. Keys: ${JSON.stringify(Object.keys(pdfBinary))}, id: ${pdfBinary.id}, data preview: ${String(pdfBinary.data).substring(0, 50)}`);\n}\n\nconst API_KEY = $env.GEMINI_API_KEY; // set in n8n Settings > Environment Variables; // or use $credentials if available\n\nconst requestBody = JSON.stringify({\n  contents: [\n    {\n      parts: [\n        {\n          inlineData: {\n            mimeType: \"application/pdf\",\n            data: base64Data\n          }\n        },\n        {\n          text: `Extract credit card statement details from this PDF. The statement may be bilingual (English/Malay).\n\nField definitions — map each JSON field to EXACTLY these labels in the document:\n- bank: the issuing bank or credit company name\n- card_last4: last 4 digits of the card number\n- statement_date: \"Statement Date\" / \"Tarikh Penyata\" → YYYY-MM-DD\n- due_date: \"Payment Due Date\" / \"Tarikh Bayar Matang\" → YYYY-MM-DD\n- network: card network (Visa, Mastercard, etc.) — find in card type label\n- statement_balance_amount: \"Total Current Balance\" / \"Closing Balance\" / \"Jumlah Baki Semasa\" — NOT \"Previous Statement Balance\"\n- amount_due: \"Minimum Payment\" / \"Bayaran Minimum\" — use 0.00 if genuinely zero, never omit\n- cashback_amount: look for cashback/rebate credit transactions or a dedicated cashback field; use 0.00 if none\n- credit_limit: \"Credit Limit\" / \"Had Kredit\" — use the combined limit if shown\n\nTransaction rules:\n- Include ALL transactions listed in the statement\n- type is \"credit\" if the amount has \"CR\" suffix or is a payment/refund; otherwise \"debit\"\n- amount is always a positive number regardless of type\n- category: infer from merchant name (e.g. \"Food & Dining\", \"Shopping\", \"Transport\", \"Payment\", \"Utilities\", \"Entertainment\", \"Other\")\n- merchant: clean name only, strip reference numbers and codes\n\nIf a field is not present in the document, use 0.00 for numbers or null for strings — never guess.\n\nReturn ONLY valid JSON, no markdown, no explanation:\n{\n  \"credit_cards\": [\n    {\n      \"bank\": \"string\",\n      \"card_last4\": \"string\",\n      \"statement_date\": \"YYYY-MM-DD\",\n      \"due_date\": \"YYYY-MM-DD\",\n      \"network\": \"string\",\n      \"statement_balance_amount\": 0.00,\n      \"amount_due\": 0.00,\n      \"cashback_amount\": 0.00,\n      \"credit_limit\": 0.00\n    }\n  ],\n  \"transactions\": [\n    {\n      \"transaction_date\": \"YYYY-MM-DD\",\n      \"post_date\": \"YYYY-MM-DD\",\n      \"merchant\": \"string\",\n      \"category\": \"string\",\n      \"amount\": 0.00,\n      \"type\": \"debit | credit\"\n    }\n  ]\n}`\n        }\n      ]\n    }\n  ],\n  generationConfig: {\n    temperature: 0.1\n  }\n});\n\n// Make the API call\nconst response = await new Promise((resolve, reject) => {\n  const req = https.request({\n    hostname: 'generativelanguage.googleapis.com',\n    path: `/v1beta/models/gemini-2.5-flash:generateContent`,\n    method: 'POST',\n    headers: {\n      'Content-Type': 'application/json',\n      'x-goog-api-key': API_KEY,\n    }\n  }, (res) => {\n    let data = '';\n    res.on('data', chunk => data += chunk);\n    res.on('end', () => resolve(JSON.parse(data)));\n  });\n  req.on('error', reject);\n  req.write(requestBody);\n  req.end();\n});\n\n// Debug: log the full response\nconsole.log('Gemini response:', JSON.stringify(response, null, 2));\n\n// Check for errors\nif (response.error) {\n  throw new Error(`Gemini API error: ${response.error.message}`);\n}\n\n// Check for blocked content\nif (response.candidates?.[0]?.finishReason === 'SAFETY') {\n  throw new Error('Gemini blocked the response due to safety filters');\n}\n\nif (!response.candidates || response.candidates.length === 0) {\n  throw new Error(`No candidates returned. Full response: ${JSON.stringify(response)}`);\n}\n\nconst outputText = response.candidates?.[0]?.content?.parts?.[0]?.text || '';\nconst cleaned = outputText.replace(/```json|```/g, '').trim();\n\nif (!cleaned) {\n  throw new Error(`Empty output. Candidate: ${JSON.stringify(response.candidates[0])}`);\n}\n\nreturn {\n  json: {\n    text: cleaned,\n    output: cleaned\n  },\n  binary: item.binary\n};"
+        "jsCode": "const https = require('https');\n\nconst item = $input.item;\n\n// Find the PDF binary key dynamically\nconst binaryKey = Object.keys(item.binary || {}).find(key => {\n  return item.binary[key].mimeType === 'application/pdf';\n});\n\nif (!binaryKey) {\n  throw new Error('No PDF binary found in input');\n}\n\nconst pdfBinary = item.binary[binaryKey];\n\n// Get base64 data from the binary\nconst fs = require('fs');\nlet base64Data;\n\nif (pdfBinary.id && pdfBinary.id.startsWith('filesystem-v2:')) {\n  // Binary is stored on filesystem, read it directly\n  const filePath = `/home/node/.n8n/storage/${pdfBinary.id.replace('filesystem-v2:', '')}`;\n  base64Data = fs.readFileSync(filePath).toString('base64');\n} else if (pdfBinary.data && !pdfBinary.data.startsWith('filesystem-v2')) {\n  // Binary data is actual base64\n  base64Data = pdfBinary.data;\n} else {\n  throw new Error(`Cannot read binary data. Keys: ${JSON.stringify(Object.keys(pdfBinary))}, id: ${pdfBinary.id}, data preview: ${String(pdfBinary.data).substring(0, 50)}`);\n}\n\nconst API_KEY = $env.GEMINI_API_KEY; // set in n8n Settings > Environment Variables; // or use $credentials if available\n\nconst requestBody = JSON.stringify({\n  contents: [\n    {\n      parts: [\n        {\n          inlineData: {\n            mimeType: \"application/pdf\",\n            data: base64Data\n          }\n        },\n        {\n          text: `Extract credit card statement details from this PDF. The statement may be bilingual (English/Malay).\n\nField definitions — map each JSON field to EXACTLY these labels in the document:\n- bank: the issuing bank or credit company name\n- card_last4: last 4 digits of the card number\n- statement_date: \"Statement Date\" / \"Tarikh Penyata\" → YYYY-MM-DD\n- due_date: \"Payment Due Date\" / \"Tarikh Bayar Matang\" → YYYY-MM-DD\n- network: card network (Visa, Mastercard, etc.) — find in card type label\n- statement_balance_amount: \"Total Current Balance\" / \"Closing Balance\" / \"Jumlah Baki Semasa\" — NOT \"Previous Statement Balance\". \n  If the amount has a \"CR\" suffix, it means a credit balance (you are owed money), so set this to a NEGATIVE number (e.g. 50.00CR → -50.00).\n- amount_due: \"Minimum Payment\" / \"Bayaran Minimum\" — use 0.00 if genuinely zero or if statement_balance_amount is negative, never omit\n- cashback_amount: look for cashback/rebate credit transactions or a dedicated cashback field; use 0.00 if none\n- credit_limit: \"Credit Limit\" / \"Had Kredit\" — use the combined limit if shown\n\nTransaction rules:\n- Include ALL transactions listed in the statement\n- type is \"credit\" if the amount has \"CR\" suffix or is a payment/refund; otherwise \"debit\"\n- amount is always a positive number regardless of type\n- category: infer from merchant name (e.g. \"Food & Dining\", \"Shopping\", \"Transport\", \"Payment\", \"Utilities\", \"Entertainment\", \"Other\")\n- merchant: clean name only, strip reference numbers and codes\n- If a transaction amount ends in \"CR\", it is type \"credit\" and the amount should be positive (the CR already indicates direction)\n\nIf a field is not present in the document, use 0.00 for numbers or null for strings — never guess.\n\nReturn ONLY valid JSON, no markdown, no explanation:\n{\n  \"credit_cards\": [\n    {\n      \"bank\": \"string\",\n      \"card_last4\": \"string\",\n      \"statement_date\": \"YYYY-MM-DD\",\n      \"due_date\": \"YYYY-MM-DD\",\n      \"network\": \"string\",\n      \"statement_balance_amount\": 0.00,\n      \"amount_due\": 0.00,\n      \"cashback_amount\": 0.00,\n      \"credit_limit\": 0.00,\n      \"transactions\": [\n      {\n        \"transaction_date\": \"YYYY-MM-DD\",\n        \"post_date\": \"YYYY-MM-DD\",\n        \"merchant\": \"string\",\n        \"category\": \"string\",\n        \"amount\": 0.00,\n        \"type\": \"debit | credit\"\n      }\n    ]\n    }\n  ]\n}`\n        }\n      ]\n    }\n  ],\n  generationConfig: {\n    temperature: 0.1\n  }\n});\n\n// Make the API call\nconst response = await new Promise((resolve, reject) => {\n  const req = https.request({\n    hostname: 'generativelanguage.googleapis.com',\n    path: `/v1beta/models/gemini-2.5-flash:generateContent`,\n    method: 'POST',\n    headers: {\n      'Content-Type': 'application/json',\n      'x-goog-api-key': API_KEY,\n    }\n  }, (res) => {\n    let data = '';\n    res.on('data', chunk => data += chunk);\n    res.on('end', () => resolve(JSON.parse(data)));\n  });\n  req.on('error', reject);\n  req.write(requestBody);\n  req.end();\n});\n\n// Debug: log the full response\nconsole.log('Gemini response:', JSON.stringify(response, null, 2));\n\n// Check for errors\nif (response.error) {\n  throw new Error(`Gemini API error: ${response.error.message}`);\n}\n\n// Check for blocked content\nif (response.candidates?.[0]?.finishReason === 'SAFETY') {\n  throw new Error('Gemini blocked the response due to safety filters');\n}\n\nif (!response.candidates || response.candidates.length === 0) {\n  throw new Error(`No candidates returned. Full response: ${JSON.stringify(response)}`);\n}\n\nconst outputText = response.candidates?.[0]?.content?.parts?.[0]?.text || '';\nconst cleaned = outputText.replace(/```json|```/g, '').trim();\n\nif (!cleaned) {\n  throw new Error(`Empty output. Candidate: ${JSON.stringify(response.candidates[0])}`);\n}\n\nreturn {\n  json: {\n    text: cleaned,\n    output: cleaned\n  },\n  binary: item.binary\n};"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1264,
-        448
+        1568,
+        80
       ],
-      "id": "09f63bf0-864f-4721-b78d-1ba0bcc164a7",
+      "id": "da99764e-f525-43db-bdc4-d2d01c6bd913",
       "name": "AI parser"
     },
     {
@@ -498,23 +498,23 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        -80,
-        368
+        224,
+        0
       ],
-      "id": "6644ab17-769e-480a-9e61-ef5347dde16b",
+      "id": "c24b7d1f-ca8f-456d-802d-3bbe7de24eba",
       "name": "If1"
     },
     {
       "parameters": {
-        "jsCode": "const allCards = [];\n\nfor (const item of $input.all()) {\n  const raw = item.json.output || item.json.text;\n  if (!raw) continue;\n  \n  const cleaned = raw.replace(/```json|```/g, '').trim();\n  \n  try {\n    const parsed = JSON.parse(cleaned);\n    if (parsed.credit_cards && Array.isArray(parsed.credit_cards)) {\n      for (const card of parsed.credit_cards) {\n        allCards.push({ json: { ...card, transactions: parsed.transactions || [] }, binary: item.binary });\n      }\n    }\n  } catch (e) {\n    console.log('Failed to parse item:', e.message);\n  }\n}\n\nreturn allCards;"
+        "jsCode": "const allCards = [];\n\nfor (const item of $input.all()) {\n  const raw = item.json.output || item.json.text;\n  if (!raw) continue;\n  \n  const cleaned = raw.replace(/```json|```/g, '').trim();\n  \n  try {\n    const parsed = JSON.parse(cleaned);\n    if (parsed.credit_cards && Array.isArray(parsed.credit_cards)) {\n      for (const card of parsed.credit_cards) {\n        allCards.push({ json: { ...card }, binary: item.binary });\n      }\n    }\n  } catch (e) {\n    console.log('Failed to parse item:', e.message);\n  }\n}\n\nreturn allCards;"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1488,
-        448
+        1792,
+        80
       ],
-      "id": "3537c949-baa6-4942-8ef3-af223531963e",
+      "id": "4fd65fef-08a8-4035-9642-d13764bc9dbc",
       "name": "structure AI json"
     },
     {
@@ -524,21 +524,21 @@
         "binaryData": true,
         "binaryPropertyName": "=decrypted_pdf",
         "additionalFields": {
-          "caption": "=💳 *{{ $json.bank }}* - {{ $json.network }} \nCard: {{ $json.card_last4 }}\nStatement date: {{ $json.statement_date }} \nMin amount Due: RM {{ $json.amount_due_myr }}\nCashback: RM {{ $json.cashback_amount }}\n👇\n*Due date: {{ $json.payment_due_date }}*\n*Statement amount: RM {{ $json.satement_amount_balance }}*"
+          "caption": "=💳 *{{ $json.bank }}* - {{ $json.network }} \nCard: {{ $json.card_last4 }}\nStatement date: {{ $json.statement_date }} \nMin amount Due: RM {{ $json.amount_due_myr }}\nCashback: RM {{ $json.cashback_amount }}\n👇\n*Due date: {{ $json.payment_due_date }}*\n*Statement amount: RM {{ $json.satement_amount_balance }}*\n\n~mac mini~"
         }
       },
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        2160,
-        368
+        2464,
+        0
       ],
-      "id": "0c41cd94-94dd-428e-ae1c-732ee0b09cae",
+      "id": "a7956fdc-a94c-497a-8b3c-583f4c7208e1",
       "name": "Send a document",
       "webhookId": "a1cac166-145f-4a9f-9257-9d3f07cacebb",
       "credentials": {
         "telegramApi": {
-          "id": "sA1qBSrFFdFCNFQ1",
+          "id": "zqIAkQYdN8HyOPH1",
           "name": "Telegram account"
         }
       }
@@ -552,10 +552,10 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3.2,
       "position": [
-        1936,
-        368
+        2240,
+        0
       ],
-      "id": "883b6841-39e6-455d-b570-437c4bf02587",
+      "id": "1ffe361e-718b-416f-a2bc-deec3a61fdb3",
       "name": "Merge1"
     },
     {
@@ -565,10 +565,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1712,
-        832
+        2016,
+        464
       ],
-      "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+      "id": "aead5f9a-d545-4e62-bfeb-47b9106ddd91",
       "name": "flatten transactions"
     },
     {
@@ -713,19 +713,44 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        1936,
-        832
+        2240,
+        464
       ],
-      "id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+      "id": "a38a0687-f8e2-461b-9be0-0151b2197f82",
       "name": "Append transactions to sheet",
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "ZblPPNpjXjca0sFg",
+          "id": "EsrTfBvwFaAkLykY",
           "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "1251545415",
+        "text": "=⚠️ *Error in Credit Card Statement Parser*\n\nError: {{ $json.error?.message || $json.message || \"Unknown error\" }}",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "id": "e564bc03-4b3d-4c58-a53a-41866b81a8e7",
+      "name": "Error - Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2240,
+        672
+      ],
+      "webhookId": "7889a368-42f8-4eef-a14d-998088175336",
+      "credentials": {
+        "telegramApi": {
+          "id": "zqIAkQYdN8HyOPH1",
+          "name": "Telegram account"
         }
       }
     }
   ],
+  "pinData": {},
   "connections": {
     "Edit Fields": {
       "main": [
@@ -784,6 +809,13 @@
             "type": "main",
             "index": 1
           }
+        ],
+        [
+          {
+            "node": "Error - Telegram",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
@@ -812,6 +844,13 @@
             "node": "Merge1",
             "type": "main",
             "index": 1
+          }
+        ],
+        [
+          {
+            "node": "Error - Telegram",
+            "type": "main",
+            "index": 0
           }
         ]
       ]
@@ -897,11 +936,6 @@
         ]
       ]
     },
-    "Send a document": {
-      "main": [
-        []
-      ]
-    },
     "Merge1": {
       "main": [
         [
@@ -912,32 +946,55 @@
           }
         ]
       ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Error - Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append transactions to sheet": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Error - Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
+  "active": true,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate",
-    "availableInMCP": false,
-    "saveDataSuccessExecution": "all",
-    "saveDataErrorExecution": "all",
-    "saveExecutionProgress": true
+    "availableInMCP": true
   },
+  "versionId": "e8f710aa-2a4d-4e6e-b874-7ba9983c475e",
   "meta": {
     "templateCredsSetupCompleted": true,
-    "instanceId": "2afa95bbde39a6bd30255747bde2ea6871a1dfe2dd77319918a0c0d3814ede94"
+    "instanceId": "c180beb4dbf7ec3a36dd343156afac3b826573558362e3d156448264876628a2"
   },
-  "versionId": "d72e5ddd-f723-48c2-b652-dd963e5fab03",
+  "id": "MI429rcxEn8HJQbl",
   "tags": [
     {
-      "updatedAt": "2026-04-11T01:36:20.676Z",
-      "createdAt": "2026-04-11T01:36:20.676Z",
-      "id": "Ii2U3x2pUwujVsRi",
+      "updatedAt": "2026-04-25T04:34:00.077Z",
+      "createdAt": "2026-04-25T04:34:00.077Z",
+      "id": "aeEwBSBIx1g4l9Hz",
       "name": "automation"
     },
     {
-      "updatedAt": "2026-04-11T01:36:20.601Z",
-      "createdAt": "2026-04-11T01:36:20.601Z",
-      "id": "NzeOMHOO5frhMRnF",
+      "updatedAt": "2026-04-25T04:34:00.107Z",
+      "createdAt": "2026-04-25T04:34:00.107Z",
+      "id": "fmnYhGkNh4yQNR6c",
       "name": "finance"
     }
   ]
